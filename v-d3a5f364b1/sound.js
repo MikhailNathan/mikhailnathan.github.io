@@ -57,6 +57,11 @@ const S = {
   knock: () => [0, .06, .15].forEach((at, i) => { hiss(1100, 2, .24 - i * .06, .045, at); tone(420, 260, .13 - i * .03, .06, at); }),
   hop: () => tone(480, 600, .08, .06),
   build: () => [0, .13].forEach(at => { tone(260, 190, .17, .08, at); hiss(900, 1.5, .18, .05, at); }),
+  // the bamboo cannon: low and round, never sharp
+  cfuse: () => { hiss(5200, .5, .09, 1.05, 0, .12, 3400); for (let i = 0; i < 8; i++) hiss(3000 + Math.random() * 1800, 3, .06, .02, .1 + Math.random() * .85); },
+  cboom: () => { tone(105, 32, .62, .75, 0, 'sine', .012); tone(62, 28, .4, 1.1, .02); hiss(240, .5, .5, .5, 0, .012, 90); hiss(900, .5, .12, .9, .08, .08, 260); },
+  pfft: () => { hiss(1500, .7, .16, .3, 0, .03, 420); tone(230, 120, .07, .16, .02, 'triangle'); },
+  cturn: () => { hiss(520, 5, .1, .22, 0, .08, 680); tone(150, 170, .04, .2, 0, 'triangle', .06); },
   // money
   coin: () => { bell(1480, .07, .2); bell(1980, .07, .34, .07); },
   till: () => { hiss(700, .8, .16, .08); bell(1319, .08, .5, .07); bell(1760, .06, .55, .1); hiss(420, .8, .14, .16, .16, .03); },
@@ -69,6 +74,13 @@ const S = {
   ready: () => { tone(880, 880, .07, .3, 0, 'triangle'); tone(1175, 1175, .05, .3, .09, 'triangle'); },
   arrive: () => { bell(784, .07, .45); bell(659, .07, .6, .18); },
   angry: () => { tone(233, 196, .16, .22, 0, 'triangle', .02); tone(185, 131, .17, .42, .22, 'triangle', .02); tone(110, 60, .22, .2, .22); },
+  // the talyer
+  ...Object.fromEntries([262, 330, 392, 523].map((f, i) => ['piston' + i, () => { tone(f, f, .15, .24, 0, 'triangle'); hiss(700, 1, .1, .06); tone(110, 70, .12, .08); }])),
+  punch: () => { hiss(2100, 1.4, .16, .04); tone(240, 130, .14, .06); }, brake: () => { hiss(2600, 5, .16, .4, 0, .02, 1500); tone(170, 80, .14, .16, .1); },
+  launch: () => { hiss(500, .7, .24, .7, 0, .04, 2600); tone(190, 900, .12, .6, 0, 'triangle'); hiss(900, 1.2, .2, .12, .62); }, squash: () => { tone(105, 44, .36, .26); hiss(420, .8, .24, .14); tone(500, 250, .07, .18, .2); }, fall: () => { tone(780, 130, .13, .75, 0, 'triangle'); hiss(260, .7, .2, .2, .8); },
+  zap: () => { for (let i = 0; i < 6; i++) { hiss(3000 - i * 220, 4, .15, .05, i * .06); tone(95 + (i % 2) * 28, 90, .12, .06, i * .06, 'triangle'); } }, grind: () => { hiss(2300, 3, .15, .55, 0, .05, 3100); hiss(1300, 2, .13, .5, .05, .05); },
+  boom: () => { tone(90, 36, .4, .5, 0, 'sine', .008); hiss(260, .6, .32, .4); hiss(1500, .6, .12, .5, .05); }, fuse: () => { hiss(4200, .8, .12, .8, 0, .08); tone(520, 520, .05, .08); }, creak: () => { tone(240, 175, .1, .32, 0, 'triangle', .06); tone(205, 260, .09, .3, .34, 'triangle', .06); hiss(800, 6, .08, .5, .1, .1); },
+  snore: () => { hiss(190, 2.5, .22, .7, 0, .3); hiss(420, 2, .1, .8, .8, .3, 260); }, snort: () => { hiss(300, 2, .3, .22, 0, .04, 620); hiss(360, 2, .22, .18, .28, .03); }, alarm: () => { bell(620, .13, .3); bell(620, .13, .3, .17); bell(620, .13, .45, .34); }, win2: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .1, .28, i * .09, 'triangle')),
   // how it goes
   bad: () => { tone(247, 233, .13, .16, 0, 'triangle', .012); tone(196, 175, .13, .3, .15, 'triangle', .012); },
   turn: () => { tone(660, 660, .1, .2, 0, 'triangle'); tone(880, 880, .1, .3, .11, 'triangle'); },
@@ -76,8 +88,8 @@ const S = {
 };
 export const EFFECTS = Object.keys(S);
 // Measured and evened out: dry clicks need more to be heard over the music, long notes less.
-const LOUD = { press: 1.6, tap: 1.5, pop: 1.5, hop: 1.6, card: 2, draw: 2, slide: 2, shuffle: 2, dice: 2.2, knock: 1.5, stir: 2, plate: 1.6, clink: 1.4, ready: 1.3, flip: .7, sizzle: .9, angry: .6, shout: .7 };
-const GAP = { card: 60, draw: 70, hop: 90, pop: 150, turn: 400, arrive: 500, shout: 500, angry: 600, win: 1500, ready: 400, thud: 120, sizzle: 250 };
+const LOUD = { press: 1.6, tap: 1.5, pop: 1.5, hop: 1.6, card: 2, draw: 2, slide: 2, shuffle: 2, dice: 2.2, knock: 1.5, stir: 2, plate: 1.6, clink: 1.4, ready: 1.3, flip: .7, sizzle: .9, punch: 1.6, brake: 1.3, creak: 1.4, snort: 1.4, angry: .6, shout: .7 };
+const GAP = { card: 60, draw: 70, hop: 90, pop: 150, turn: 400, arrive: 500, shout: 500, angry: 600, win: 1500, ready: 400, boom: 200, launch: 200, zap: 200, thud: 120, sizzle: 250 };
 export function sfx(name, wait = 0) {
   if (wait) return void setTimeout(sfx, wait, name);
   if (!on || !level.effects || ctx?.state !== 'running' || !S[name] || (document.hidden && name !== 'turn')) return;
