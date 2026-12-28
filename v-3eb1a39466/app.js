@@ -27,7 +27,9 @@ const codeInUrl = () => location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, 
 export const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); else toast('Reconnecting…'); };
 export const act = a => send({ t: 'act', a });
 // On the fixed GitHub address the screens and the game live in different places: server.json says where the game runs today.
-const away = location.hostname.endsWith('.github.io');
+const away = location.hostname.endsWith('.github.io'), mine = import.meta.url.match(/\/(v-[0-9a-f]{10})\//)?.[1];
+// A page left open gets the newest screens when it is back in the lobby, never during a game, and once per version.
+async function renew() { if (!mine) return; try { const { v } = await (await fetch('/server.json?' + Date.now(), { cache: 'no-store' })).json(); if (v && v !== mine && sessionStorage.getItem('renewed') !== v && S && !S.room.playing && !$('dialog[open]')) { sessionStorage.setItem('renewed', v); location.reload(); } } catch {} }
 const later = () => { clearTimeout(connect.timer); connect.timer = setTimeout(connect, Math.min(500 * 2 ** tries++, 8000)); };
 function closed() { document.body.classList.add('offline'); if (away && !S && !$('.home') && tries > 1) app.innerHTML = '<section class="shut"><h1>The game is not running right now</h1><p>Ask the host to start it. This page keeps trying by itself.</p></section>'; }
 async function connect() {
@@ -90,6 +92,8 @@ export function slam(text, color = INK) {
   el.animate(calm.matches ? { opacity: [1, 1] } : { transform: [`translateX(-115%) ${r}`, r, `translateX(2%) ${r}`, `translateX(115%) ${r}`], offset: [0, .18, .8, 1] }, { duration: 1500, easing: 'ease-out' }).onfinish = () => el.remove();
 }
 
+// The table is here but a part of it never arrived: the flat screen with its top bar, not half of each.
+export const no3d = e => { console.error('No 3D table:', e); Stage = null; screenKey = ''; if (S) render(); toast('The 3D table did not load. Refresh the page to get it back.'); };
 /* ---------- the 3D table: an extra on top of the flat screens, loaded only when wanted ---------- */
 let Stage = null, stageAsked = false;
 const webgl = !!document.createElement('canvas').getContext('webgl2');
@@ -182,7 +186,7 @@ function render() {
     ${sbtn('Leave room', { t: 'leave' }, 'danger', 'data-close data-confirm="Leave this room? You give up your seat."')}<button data-close>Close</button></div>`).querySelector('#simple').onclick = () => { store.set('keep3d', simple() ? '1' : ''); store.set('simple', simple() ? '' : '1'); screenKey = ''; stageAsked = !!Stage; closeSheet(); render(); };
   if ($('#menu')) { const open = $('#menu').onclick; $('#menu').onclick = () => { open(); $('#snd', sheetEl).onclick = () => { closeSheet(); scrollTo(0, 0); showSound(); }; $('#dress', sheetEl).onclick = openMaker; $('#acct', sheetEl).onclick = openAccount; }; }
 
-  if (key !== screenKey) { closeSheet(); screenKey = key; screen = room.playing ? screens[room.game].mount(app, { me: room.me, redraw: () => S?.view && render() }) : null; }
+  if (key !== screenKey) { if (!room.playing) renew(); closeSheet(); screenKey = key; screen = room.playing ? screens[room.game].mount(app, { me: room.me, redraw: () => S?.view && render() }) : null; }
   const waitingOn = view && (view.winner || (view.ask?.includes(room.me) ? room.me : view.ask?.[0]) || view.turn);
   if (screen) screen(view); else renderLobby(room, isHost);
   const deep = !!view && !!$('.s3d'); document.body.classList.toggle('in3d', deep); scene(view ? '' : room.game); ground(view ? (deep ? '#120d10' : TABLE) : THEMES[room.game].color);

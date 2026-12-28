@@ -1,4 +1,4 @@
-import { $, act, btn, name, pip, player, logLine, sheet, closeSheet, toast, esc, slam, table3d } from '../app.js';
+import { $, act, btn, name, pip, player, logLine, sheet, closeSheet, toast, esc, slam, table3d, no3d } from '../app.js';
 import { sfx } from '../sound.js';
 import { BOARD, HOUSE_COST, GROUP_COLOR, groupOf } from '../shared/mono-board.js';
 
@@ -55,7 +55,7 @@ export function mount(root, { me }) {
     const wide = matchMedia('(min-width: 900px)'), fit = () => { if (mono.isConnected) T3.setInset(wide.matches ? 90 : Math.min(240, innerHeight * .27)); else removeEventListener('resize', fit); }; addEventListener('resize', fit); fit();
     T3.kit.setShot(({ base, aim, portrait, crowd }) => { if (portrait) { base.set(0, 2.5 + .1 * crowd, 1.36 + .1 * crowd); aim.set(0, .76, -.36 - .08 * crowd); } else { const x = .2 - .1 * crowd; base.set(x, 2.32 + .1 * crowd, 1.96 + .12 * crowd); aim.set(x, .78, -.44); } });
     import('../table/board3d.js').then(m => { if (!mono.isConnected) return; B = m.createBoard(T3); B.outline(p => { q('.peek').style.clipPath = `polygon(${p})`; }); if (v) B.show(v, null, { color: p => player(p).color }); })
-      .catch(e => { console.error('No 3D board:', e); mono.classList.add('open', 'only'); });
+      .catch(e => { if (mono.isConnected) no3d(e); });
   }
   // Seats, name tags and faces. Runs together with the flat screen, once the pieces have arrived.
   function people(was) {

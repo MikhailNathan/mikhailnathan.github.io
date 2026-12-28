@@ -1,4 +1,4 @@
-import { $, esc, act, name, pip, player, logLine, slam, table3d } from '../app.js';
+import { $, esc, act, name, pip, player, logLine, slam, table3d, no3d } from '../app.js';
 import { sfx } from '../sound.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // What an item is called, what it does, the word on its button, and a small drawing.
@@ -29,7 +29,7 @@ export function mount(root, { me, redraw }) {
     <div class="bgpanel"><div class="bglog"></div><div class="bgsay" role="status"></div><div class="bgloads"></div><div class="bgwho"></div><div class="bgmine"></div><div class="bgdo"></div></div></section>`;
   const q = s => $(s, root), box = q('.boga'), T3 = table3d(box); let v = null, look = null, score = {}, seen = 0, queue = [], playing = null, say = '', loading = null, target = null, picked = null, others = [], cannon = null, timers = [], known = {};
   const at = p => others.indexOf(p), later = (ms, f) => timers.push(setTimeout(() => box.isConnected && f(), ms)), lit = p => look.lives[p] ?? 0;
-  if (T3) import('../table/boga3d.js').then(m => { if (box.isConnected) { cannon = m.createCannon(T3); if (v) table(); } });
+  if (T3) import('../table/boga3d.js').then(m => { if (box.isConnected) { cannon = m.createCannon(T3); if (v) table(); } }).catch(e => { if (box.isConnected) no3d(e); });
 
   /* ---------- pointing the cannon, in 3D or on the flat screen ---------- */
   function aim(p, now) {
