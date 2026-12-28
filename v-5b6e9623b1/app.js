@@ -3,10 +3,11 @@ import * as bluff from './games/bluff.js';
 import * as monopoly from './games/monopoly.js';
 import * as deal from './games/deal.js';
 import * as karinderya from './games/karinderya.js';
+import * as chismis from './games/chismis.js';
 import { sfx, initSound, setPlace, showSound } from './sound.js';
 import { THEMES, wonk, scene, paint } from './themes.js';
 import { openMaker, openAccount, award, onAccount, showMe, firstLook } from './profile.js';
-const screens = { uno, bluff, deal, monopoly, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
+const screens = { uno, bluff, deal, monopoly, chismis, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
 
 export const $ = (q, el = document) => el.querySelector(q);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

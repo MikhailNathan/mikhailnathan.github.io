@@ -2,9 +2,9 @@
 import * as T from '../vendor/three.module.js';
 import { canvas, texture } from './art.js';
 import { sin, PI } from './kit.js';
-import INDEX from '/v-ea3a26c34d/backdrops/beach.js';
+import INDEX from '/v-5b6e9623b1/backdrops/beach.js';
 
-const D = 55, load = (name, srgb) => { const t = new T.TextureLoader().load(`/v-ea3a26c34d/backdrops/${name}.webp`); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+const D = 55, load = (name, srgb) => { const t = new T.TextureLoader().load(`/v-5b6e9623b1/backdrops/${name}.webp`); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 export function beach(gl, scene, calm) {
   const at = new T.Group(); at.position.set(0, -6.5, 2); scene.add(at); scene.background = new T.Color('#c79a5c'); /* hung a little low, so the sea and the palms show above the counter */ const tall = 2 * D * Math.tan(31 * PI / 180), time = { value: 0 }, bright = .92;
   const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { pic: { value: load('beach', true) }, map: { value: load('beach-map') }, t: time, k: { value: bright } }, vertexShader: 'varying vec2 v; void main(){ v = vec2(1. - uv.x, uv.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 v; uniform sampler2D pic, map; uniform float t, k;
