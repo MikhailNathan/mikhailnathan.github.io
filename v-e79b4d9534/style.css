@@ -19,7 +19,8 @@ main { flex: 1; display: flex; flex-direction: column; width: 100%; }
 
 #bar { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; }
 #bar button { padding: 6px 12px; } #invite span { margin-left: 6px; text-decoration: underline; text-underline-offset: 3px; }
-.who { flex: 1; min-width: 0; display: flex; overflow: hidden; justify-content: flex-end; } .who span + span { margin-left: -8px; }
+.who { flex: 1; min-width: 0; display: flex; overflow: hidden; justify-content: flex-end; } .who span + span { margin-left: -8px; } .who .rest { display: none; }
+@media (max-width: 600px) { .who:has(.rest) span:nth-child(n+3) { display: none; } .who:has(.rest) span + span { margin-left: -13px; } .who .rest { display: grid; place-items: center; min-width: 30px; height: 30px; margin-left: -13px; padding: 0 6px; border-radius: 15px; background: #17131f; color: #fff; border: 2px solid #fff; font-size: 14px; } }
 #toast { position: fixed; bottom: 90px; left: 50%; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 5px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; z-index: 50; width: max-content; max-width: 90vw; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 .offline::after { content: 'Reconnecting…'; position: fixed; top: 0; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 6px 16px; font-weight: 700; z-index: 60; }
@@ -90,7 +91,7 @@ aside { display: flex; flex-direction: column; gap: 14px; padding: 0 12px; min-w
 .s3d .seats, .s3d .btable { display: none; } .s3d .table { visibility: hidden; animation: none; min-height: 0; } .s3d .table::before { display: none; } .uno.s3d { justify-content: flex-end; }
 .uno.s3d::after { content: ''; position: fixed; inset: auto 0 0; height: 300px; z-index: -1; background: linear-gradient(transparent, #120d10e6 55%); pointer-events: none; } .s3d .umsg, .s3d .ulog { text-shadow: 0 1px 6px #000; } .s3d .umsg.mine { font-size: clamp(1.5rem, 6.5vw, 2.4rem); } .s3d .ulog { min-height: 0; } .s3d .hand { min-height: 100px; }
 .in3d #over { background: linear-gradient(#120d1000 25%, #120d10e6 80%); justify-content: flex-end; padding-bottom: 40px; } .in3d #over h2 { text-shadow: 0 3px 20px #000; } .in3d #over h2 span { max-width: 80%; }
-@media (max-width: 480px) { .bluff .bcard { --w: 60px; } } .in3d .slam { top: 42%; }
+@media (max-width: 480px) { .bluff .bcard { --w: 56px; } .bluff .hand { gap: 6px; padding-inline: 0; } } .in3d .slam { top: 42%; }
 
 /* ---------- Character and account ---------- */
 

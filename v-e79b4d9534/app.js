@@ -168,7 +168,7 @@ function render() {
   document.body.classList.toggle('ingame', room.playing);
   bar.hidden = false; const focus = document.activeElement?.dataset?.send;
   bar.innerHTML = `<button id="invite" title="Copy invite link">Room <b>${room.code}</b> <span>Invite</span></button>
-    <div class="who">${room.players.map(p => `<span class="${p.online ? '' : 'off'}" title="${esc(p.name)}${p.online ? '' : ' (offline)'}">${pip(p.id)}</span>`).join('')}</div>
+    <div class="who">${room.players.map(p => `<span class="${p.online ? '' : 'off'}" title="${esc(p.name)}${p.online ? '' : ' (offline)'}">${pip(p.id)}</span>`).join('')}${room.players.length > 3 ? `<b class="rest">+${room.players.length - 2}</b>` : ''}</div>
     <span id="clock" role="timer" hidden></span><button id="react" aria-label="Send a reaction">😊</button><button id="menu" aria-label="Menu">☰</button>`;
   $('#invite').onclick = invite;
   $('#react').onclick = () => sheet(`<div class="reacts">${['😂', '😭', '😡', '😘', '🎉', '👀'].map(e => sbtn(e, { t: 'react', e }, '', 'data-close')).join('')}</div>`);
