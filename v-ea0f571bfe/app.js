@@ -4,11 +4,12 @@ import * as monopoly from './games/monopoly.js';
 import * as deal from './games/deal.js';
 import * as karinderya from './games/karinderya.js';
 import * as chismis from './games/chismis.js';
+import * as bahala from './games/bahala.js';
 import * as boga from './games/boga.js';
 import { sfx, initSound, setPlace, showSound } from './sound.js';
 import { THEMES, wonk, scene, paint } from './themes.js';
 import { openMaker, openAccount, award, onAccount, showMe, firstLook } from './profile.js';
-const screens = { uno, bluff, deal, monopoly, chismis, boga, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
+const screens = { uno, bluff, deal, monopoly, chismis, boga, bahala, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
 
 export const $ = (q, el = document) => el.querySelector(q);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -115,7 +116,7 @@ export function sheet(html) { if (closing) { late++; sheetEl.dispatchEvent(new E
 export const closeSheet = () => { if (sheetEl.open) { closing = true; sheetEl.close(); } };
 sheetEl.addEventListener('close', e => { if (e.isTrusted && late) { late--; e.stopImmediatePropagation(); return; } closing = false; sheetEl.innerHTML = ''; });
 // Every button answers with a small sound, except the ones whose move makes its own (cards in play, the stall).
-document.addEventListener('click', e => { const b = e.target.closest?.('button, input[type=checkbox]'); if (b && !b.matches('.kspot, .kticket, .peek')) sfx(b.matches('.poster') ? 'pick' : b.matches('.kcoin, .knote') ? 'coin' : b.closest('.hand, .dhand, .board, .chips, .deal .sets') ? 'tap' : 'press'); }, true);
+document.addEventListener('click', e => { const b = e.target.closest?.('button, input[type=checkbox]'); if (b && !b.matches('.kspot, .kticket, .peek, .bhit, [data-cell], [data-piston], [data-stand], [data-pass]')) sfx(b.matches('.poster') ? 'pick' : b.matches('.kcoin, .knote') ? 'coin' : b.closest('.hand, .dhand, .board, .chips, .deal .sets') ? 'tap' : 'press'); }, true);
 document.addEventListener('click', e => {
   if (e.target === sheetEl) return closeSheet();
   const b = e.target.closest('[data-act],[data-send],[data-close]');
@@ -165,7 +166,7 @@ function renderHome() {
 function render() {
   wantStage();
   const { room, view } = S, key = room.playing ? room.game + room.code : 'lobby', isHost = room.host === room.me;
-  setPlace(room.game, room.playing); if (room.playing && !document.body.classList.contains('ingame')) sfx(['monopoly', 'karinderya'].includes(room.game) ? 'arrive' : 'shuffle');
+  setPlace(room.game, room.playing); if (room.playing && !document.body.classList.contains('ingame')) sfx(['monopoly', 'karinderya', 'bahala'].includes(room.game) ? 'arrive' : 'shuffle');
   document.body.classList.toggle('ingame', room.playing);
   bar.hidden = false; const focus = document.activeElement?.dataset?.send;
   bar.innerHTML = `<button id="invite" title="Copy invite link">Room <b>${room.code}</b> <span>Invite</span></button>
