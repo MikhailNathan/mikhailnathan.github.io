@@ -37,3 +37,6 @@ dialog { border-width: 5px; border-radius: 22px; } dialog button.danger { color:
 .seg { display: flex; flex-wrap: wrap; gap: 6px; } .rules .seg button, .seg .own { min-height: 42px; padding: 4px 13px; border: 3px solid #17131f; border-radius: 12px; background: #fff; color: #17131f; font-weight: 700; box-shadow: none; } .rules .seg button[aria-pressed=true], .seg .own { background: #17131f; color: #fff; opacity: 1; } .seg .own { display: grid; place-items: center; } .rules .seg button:disabled:not([aria-pressed=true]) { opacity: .5; }
 .bots { display: flex; gap: 10px; } .bots button { flex: 1; } .go small { font-weight: 600; } @media (prefers-reduced-motion: reduce) { .rule input, .rule input::after { transition: none; } }
 .shut { flex: 1; display: grid; place-content: center; text-align: center; padding: 24px; gap: 10px; } .shut p { font-size: 1.15rem; font-weight: 600; }
+
+/* two rows of four on a phone: every name stays on its own seat */
+@media (max-width: 600px) { .photo.two .plate { max-width: 82px; border-width: 3px; padding: 0 5px 1px; } .photo.two .plate b { font-size: .84rem; margin: 3px -2px 2px; padding: 1px 3px; } .photo.two .plate small:not(:empty) { margin: 0 -5px -1px; font-size: .74rem; } }

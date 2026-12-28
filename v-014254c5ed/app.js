@@ -3,10 +3,11 @@ import * as bluff from './games/bluff.js';
 import * as monopoly from './games/monopoly.js';
 import * as deal from './games/deal.js';
 import * as karinderya from './games/karinderya.js';
+import * as chismis from './games/chismis.js';
 import { sfx, initSound, setPlace, showSound } from './sound.js';
 import { THEMES, wonk, scene, paint } from './themes.js';
 import { openMaker, openAccount, award, onAccount, showMe, firstLook } from './profile.js';
-const screens = { uno, bluff, deal, monopoly, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
+const screens = { uno, bluff, deal, monopoly, chismis, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
 
 export const $ = (q, el = document) => el.querySelector(q);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -167,7 +168,7 @@ function render() {
   document.body.classList.toggle('ingame', room.playing);
   bar.hidden = false; const focus = document.activeElement?.dataset?.send;
   bar.innerHTML = `<button id="invite" title="Copy invite link">Room <b>${room.code}</b> <span>Invite</span></button>
-    <div class="who">${room.players.map(p => `<span class="${p.online ? '' : 'off'}" title="${esc(p.name)}${p.online ? '' : ' (offline)'}">${pip(p.id)}</span>`).join('')}</div>
+    <div class="who">${room.players.map(p => `<span class="${p.online ? '' : 'off'}" title="${esc(p.name)}${p.online ? '' : ' (offline)'}">${pip(p.id)}</span>`).join('')}${room.players.length > 3 ? `<b class="rest">+${room.players.length - 2}</b>` : ''}</div>
     <span id="clock" role="timer" hidden></span><button id="react" aria-label="Send a reaction">😊</button><button id="menu" aria-label="Menu">☰</button>`;
   $('#invite').onclick = invite;
   $('#react').onclick = () => sheet(`<div class="reacts">${['😂', '😭', '😡', '😘', '🎉', '👀'].map(e => sbtn(e, { t: 'react', e }, '', 'data-close')).join('')}</div>`);

@@ -64,3 +64,7 @@
 .deal .btns button { min-height: 46px; } @media (max-height: 760px) { .uno.s3d .trail .pip { margin-top: -6px; } }
 @media (max-height: 760px) and (max-width: 799px) { .uno.lots { --w: 56px; } }
 @media (max-height: 760px) and (max-width: 799px) { .uno:not(.s3d) { gap: 6px; } .uno:not(.s3d) .table { min-height: 176px; --ring: 176px; } .uno:not(.s3d) .hand { min-height: 0; } }
+
+@media (max-width: 600px) { .uno.s3d .tags .tag:nth-last-child(n+5), .uno.s3d .tags .tag:nth-last-child(n+5) ~ .tag { font-size: 12px; padding: 1px 6px; gap: 4px; border-bottom-width: 3px; } .uno.s3d .tags .tag:nth-last-child(n+5) b, .uno.s3d .tags .tag:nth-last-child(n+5) ~ .tag b { font-size: 14px; } }
+/* the value sits clear of the card's corner */
+.dh em { margin: 2.5cqw 0 0 2cqw; } .note em { top: 4.5cqw; left: 6cqw; }

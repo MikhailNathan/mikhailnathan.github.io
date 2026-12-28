@@ -1,4 +1,4 @@
-// Background music: six small original tunes, written below as notes and played live. No sound files.
+// Background music: seven small original tunes, written below as notes and played live. No sound files.
 // songBar() says which notes a bar has (plain data), VOICES says what an instrument sounds like, Player puts them on the clock.
 
 /* ---------- notes, chords, chance ---------- */
@@ -31,6 +31,12 @@ const BAND = {
     for (const t of [.5, 1.5, 2.5, 3.5]) for (const m of v) a('uke', t, m, .3, t % 2 === .5 ? .42 : .34);
     a('kick', 0, 0, 1, .8); a('kick', 2, 0, 1, .7); if (!quiet) { a('clap', 1, 0, 1, .5); a('clap', 3, 0, 1, .55); }
     for (let t = 0; t < 4; t += .5) a('shaker', t, 0, 1, t % 1 ? .5 : .3); if (rep) a('wood', i % 2 ? 3.5 : 2.5, 79, 1, .3);
+  },
+  chismis(a, { c, c2, i, sec, r, rep }) { // tiptoeing around, listening at doors
+    const v = voicing(c, 55), w = voicing(c2, 55), root = above(c.root, 36), five = above(c.deg(2), 36), hush = sec === 'C';
+    a('pop', 0, root, .35, .85); a('pop', 1, five, .3, .6); a('pop', 2, above(c2.root, 36), .35, .8); a('pop', 3, above(c2.deg(2), 36), .3, .6);
+    for (const t of hush ? [1.5] : [.5, 1.5]) for (const m of v) a('uke', t, m, .2, .36); for (const t of hush ? [3.5] : [2.5, 3.5]) for (const m of w) a('uke', t, m, .2, .36);
+    if (!hush) { a('kick', 0, 0, 1, .6); a('kick', 2, 0, 1, .5); } a('snap', 1, 0, 1, .4); a('snap', 3, 0, 1, .45); for (let t = .5; t < 4; t++) a('shaker', t, 0, 1, .4); if (rep || r() < .3) a('wood', i % 2 ? 3.5 : 1.5, i % 2 ? 79 : 74, 1, .28);
   },
   bluff(a, { c, c2, next, i, sec, r, scale }) {
     const v = voicing(c, 53), w = voicing(c2, 53), low = above(c.root, 33), walk = (goal) => { const o = [1, 2, -1, -2].map(k => goal + k).filter(m => scale.has((m % 12 + 12) % 12)); return o[Math.floor(r() * o.length)]; };
@@ -189,6 +195,31 @@ export const SONGS = {
       E5:.5 G5:.5 C5:1 r:2
       D5:.5 E5:.5 F#5:.5 A5:1 F#5:.5 D5:1
       G5:.5 F5:.5 D5:.5 B4:.5 G4:1 r:1`) },
+  chismis: { key: ['G', 'minor'], bpm: 108, swing: .58, unit: .5, gain: 1, lead: ['marimba', 'vibes'], mix: { marimba: [.48, .15, .24], vibes: [.36, .15, .4], uke: [.42, -.25, .15], pop: [.6, 0, .03], shaker: [.16, .35, .1], wood: [.45, .3, .3], kick: [.5, 0, .02], snap: [.5, .1, .3] },
+    A: part('Gm|Gm|D7|D7|Cm|Gm|D7|Gm', `G4:.5 r:.5 Bb4:.5 r:.5 D5:.5 C5:.5 Bb4:1
+      A4:.5 Bb4:.5 G4:1 r:2
+      F#4:.5 r:.5 A4:.5 r:.5 C5:.5 Bb4:.5 A4:1
+      Bb4:.5 A4:.5 F#4:1 r:2
+      C5:.5 r:.5 D5:.5 Eb5:.5 r:.5 D5:.5 C5:1
+      Bb4:.5 r:.5 C5:.5 D5:1.5 r:1
+      D5:.5 C5:.5 A4:.5 F#4:.5 A4:1 C5:1
+      Bb4:.5 A4:.5 G4:1 r:2`),
+    B: part('Eb|Bb|Cm|D7|Eb|Bb|Cm D7|Gm', `G5:1 Eb5:.5 G5:1 F5:.5 Eb5:1
+      D5:1 Bb4:.5 D5:1.5 r:1
+      Eb5:.5 D5:.5 C5:1 G4:.5 C5:.5 Eb5:1
+      D5:1 F#5:1 A5:1 r:1
+      G5:1 Eb5:.5 G5:1 Bb5:.5 G5:1
+      F5:.5 D5:.5 Bb4:1 D5:1 r:1
+      Eb5:.5 C5:.5 Eb5:1 D5:.5 C5:.5 A4:1
+      G4:1 Bb4:.5 D5:.5 G5:1 r:1`),
+    C: part('Gm|Gm|Cm|Cm|Gm|D7|D7|Gm', `r:1 D5:.5 r:.5 D5:.5 r:1.5
+      r:1 Bb4:.5 A4:.5 G4:1 r:1
+      r:1 Eb5:.5 r:.5 Eb5:.5 r:1.5
+      r:1 D5:.5 C5:.5 G4:1 r:1
+      Bb4:.5 r:.5 D5:.5 r:.5 G5:1 r:1
+      F#5:.5 r:.5 D5:.5 r:.5 A4:1 r:1
+      C5:.5 A4:.5 F#4:.5 A4:.5 C5:.5 D5:.5 F#5:1
+      G5:1 r:3`) },
   karinderya: { key: ['D', 'major'], bpm: 102, swing: .56, unit: .5, gain: 1, lead: ['marimba', 'vibes'], mix: { marimba: [.5, .15, .28], vibes: [.36, .15, .4], uke: [.5, -.22, .15], pop: [.6, 0, .03], shaker: [.17, .35, .1], tom: [.45, .25, .2], wave: [.15, 0, 0] },
     A: part('D|G|D|A|Bm|G|A|D', `F#5:1 A5:.5 F#5:1 E5:.5 D5:1
       B4:.5 D5:1 B4:1.5 r:1

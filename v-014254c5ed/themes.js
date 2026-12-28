@@ -3,14 +3,14 @@ import { backdrop } from './backdrop.js';
 import { simple } from './app.js';
 export const THEMES = {
   home: { color: '#2e5288', title: ['Game', 'Night'] }, uno: { color: '#c9402e', title: ['Uno'] }, bluff: { color: '#7a4a2f', title: ['Straight', 'Face'] },
-  deal: { color: '#2b8058', title: ['Monopoly', 'Deal'] }, monopoly: { color: '#3f9a94', title: ['Monopoly'] }, karinderya: { color: '#3aa0bd', title: ['Karinderya ni', 'GwyNath'] },
+  deal: { color: '#2b8058', title: ['Monopoly', 'Deal'] }, monopoly: { color: '#3f9a94', title: ['Monopoly'] }, chismis: { color: '#a83a6c', title: ['Chismis'] }, karinderya: { color: '#3aa0bd', title: ['Karinderya ni', 'GwyNath'] },
 };
 // Big cut-out lettering: every letter sits a little crooked. The outline is a layer of its own, so it never covers a neighbour.
 export function wonk(lines, tag = 'h1') {
   const layer = c => `<span class="${c}">${lines.map(l => `<span class="wl">${l.split(' ').map(w => `<span class="ww">${[...w].map((ch, i) => `<i style="--r:${[-5, 4, -3, 6, -4, 3][(i + l.length) % 6]}deg;--y:${[0, -.05, .04, -.02, .05][(i * 2 + l.length) % 5]}em;--d:${i}">${ch}</i>`).join('')}</span>`).join(' ')}</span>`).join('')}</span>`;
   return `<${tag} class="wonk" aria-label="${lines.join(' ')}" style="--n:${Math.max(...lines.map(l => l.length))}"><span aria-hidden="true">${layer('wb')}${layer('wf')}</span></${tag}>`;
 }
-const tile = (id, tall) => `/v-c6dd4dec77/backdrops/${THEMES[id] ? id : 'home'}-${tall ? 'tall-' : ''}tile.webp`;
+const tile = (id, tall) => `/v-014254c5ed/backdrops/${THEMES[id] ? id : 'home'}-${tall ? 'tall-' : ''}tile.webp`;
 export const paint = id => `<img class="pic" src="${tile(id)}" alt="">`;
 // The scene behind the menu fades over once when another game is picked.
 let now = '', stop = null; const calm = matchMedia('(prefers-reduced-motion: reduce)');

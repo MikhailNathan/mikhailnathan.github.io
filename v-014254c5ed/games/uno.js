@@ -34,7 +34,7 @@ export function mount(root, { me }) {
   };
   // Overlap cards so a hand fits in as few rows as possible while every card stays tappable.
   function fit() {
-    const many = v.mercy && v.hand.length > 12; q('.uno').classList.toggle('many', many); q('.uno').classList.toggle('lots', !many && v.hand.length > 7); if (many) return fitMany();
+    const many = v.hand.length > (v.mercy ? 12 : 14); q('.uno').classList.toggle('many', many); q('.uno').classList.toggle('lots', !many && v.hand.length > 7); if (many) return fitMany();
     const el = q('.hand'), n = v.hand.length, W = el.clientWidth - 46, w = parseFloat(getComputedStyle(q('.uno')).getPropertyValue('--w'));
     const perRow = Math.ceil(n / Math.ceil(n / Math.floor((W - w) / 36 + 1)));
     el.style.setProperty('--gap', Math.min(6, Math.floor(perRow > 1 ? (W - w) / (perRow - 1) - w : 0)) + 'px');
@@ -57,7 +57,7 @@ export function mount(root, { me }) {
     T3.setTurn(at(v.turn));
   }
   // The cards lie flat over the middle of the 3D table, clear of the text below them.
-  function place() { if (!T3 || !q('.uno.s3d')) return; const t = q('.table'), low = q('.ulog').getBoundingClientRect().top - t.offsetHeight / 2 - 44; t.style.top = Math.max(150, Math.min(T3.centre().y + (innerWidth < 800 ? 16 : 24), low)) + 'px'; const r = t.getBoundingClientRect(); T3.keepClear([r.left, r.top - 4, r.right, r.bottom]); }
+  function place() { if (!T3 || !q('.uno.s3d')) return; const t = q('.table'), low = q('.ulog').getBoundingClientRect().top - t.offsetHeight / 2 - 44; t.style.top = Math.max(150, Math.min(T3.centre().y + (innerWidth < 800 ? (T3.seats.length > 4 ? 76 : 16) : 24), low)) + 'px'; const r = t.getBoundingClientRect(); T3.keepClear([r.left, r.top - 4, r.right, r.bottom]); }
   // A player's cards: a number, "22 of 25" when it gets dangerous, or "out".
   const count = p => (v.out.includes(p) ? 'out' : v.mercy && v.counts[p] >= 20 ? `${v.counts[p]} of ${LIMIT}` : v.counts[p]);
   const pendingText = () => (v.playable.length ? `Play +${DRAW[v.top.v]} or higher, or take ${v.pending}` : v.hand.length + v.pending >= LIMIT ? `Take ${v.pending} cards and you are out` : `Take ${v.pending} cards`);
