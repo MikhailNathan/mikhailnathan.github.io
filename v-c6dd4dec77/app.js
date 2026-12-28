@@ -201,7 +201,7 @@ function render() {
 }
 // The move timer: yours if you have to move, otherwise the shortest one.
 function tick() {
-  const el = $('#clock'), all = S?.room.clocks || {}; if (!el) return; const ms = all[S.room.me] ?? Math.min(...Object.values(all)), left = Math.max(0, Math.ceil((ms - (performance.now() - S.at)) / 1000));
+  const el = $('#clock'), all = S?.room.clocks || {}; if (!el || !S) return; const ms = all[S.room.me] ?? Math.min(...Object.values(all)), left = Math.max(0, Math.ceil((ms - (performance.now() - S.at)) / 1000));
   el.hidden = !Number.isFinite(ms) || !!S.view?.winner; el.textContent = left >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : left; el.classList.toggle('low', left <= 5 && all[S.room.me] !== undefined);
 }
 setInterval(tick, 250);

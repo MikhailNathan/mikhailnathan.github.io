@@ -10,7 +10,7 @@ export function wonk(lines, tag = 'h1') {
   const layer = c => `<span class="${c}">${lines.map(l => `<span class="wl">${l.split(' ').map(w => `<span class="ww">${[...w].map((ch, i) => `<i style="--r:${[-5, 4, -3, 6, -4, 3][(i + l.length) % 6]}deg;--y:${[0, -.05, .04, -.02, .05][(i * 2 + l.length) % 5]}em;--d:${i}">${ch}</i>`).join('')}</span>`).join(' ')}</span>`).join('')}</span>`;
   return `<${tag} class="wonk" aria-label="${lines.join(' ')}" style="--n:${Math.max(...lines.map(l => l.length))}"><span aria-hidden="true">${layer('wb')}${layer('wf')}</span></${tag}>`;
 }
-const tile = (id, tall) => `/v-d576060c2b/backdrops/${THEMES[id] ? id : 'home'}-${tall ? 'tall-' : ''}tile.webp`;
+const tile = (id, tall) => `/v-c6dd4dec77/backdrops/${THEMES[id] ? id : 'home'}-${tall ? 'tall-' : ''}tile.webp`;
 export const paint = id => `<img class="pic" src="${tile(id)}" alt="">`;
 // The scene behind the menu fades over once when another game is picked.
 let now = '', stop = null; const calm = matchMedia('(prefers-reduced-motion: reduce)');

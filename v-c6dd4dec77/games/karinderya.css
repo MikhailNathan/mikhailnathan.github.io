@@ -36,3 +36,8 @@ body.in3d:has(.k3d) > header button { background: #17131fe0; }
 @media (min-width: 800px) { .kbook { left: auto; right: 14px; top: 92px; bottom: auto; width: 290px; max-height: calc(100dvh - 110px); } } @media (min-width: 800px) and (max-width: 1365px) { .kbook { max-height: calc(100dvh - 260px); } }
 .hold { display: flex; align-items: center; gap: 10px; background: #ffd34d; color: #17131f; border-radius: 12px; padding: 4px 16px 5px 8px; min-width: 0; } .hold > i { font-style: normal; font-size: 2rem; line-height: 1; } .hold small { display: block; font-weight: 600; font-size: .8rem; line-height: 1.1; } .hold b { display: block; font-size: 1.25rem; line-height: 1.1; }
 .khand { min-height: 54px; } .ksay:not(:empty):has(+ .khand .hold) { position: absolute; left: 0; right: 0; bottom: 100%; padding: 6px 12px; background: #1d1410e6; }
+
+/* in 3D the time shows on the cards in the scene, which cannot drift away from the food */
+.k3d .kspot i { display: none; } @media (hover: none) { .k3d .kspot.hit { box-shadow: none; background: none; } }
+/* a dish that still has to be cooked says how */
+.kticket small { display: block; font-size: 11px; font-weight: 600; line-height: 1.12; color: #7a3d00; text-decoration: none; margin-bottom: 2px; } .kticket { height: auto; } @media (min-width: 800px) { .kticket small { font-size: 12.5px; } .k3d .ktickets { align-items: start; } }
