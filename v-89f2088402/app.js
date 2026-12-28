@@ -4,10 +4,11 @@ import * as monopoly from './games/monopoly.js';
 import * as deal from './games/deal.js';
 import * as karinderya from './games/karinderya.js';
 import * as chismis from './games/chismis.js';
+import * as boga from './games/boga.js';
 import { sfx, initSound, setPlace, showSound } from './sound.js';
 import { THEMES, wonk, scene, paint } from './themes.js';
 import { openMaker, openAccount, award, onAccount, showMe, firstLook } from './profile.js';
-const screens = { uno, bluff, deal, monopoly, chismis, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
+const screens = { uno, bluff, deal, monopoly, chismis, boga, karinderya }; // each: mount(root, {me}) -> draw(view); optional art(room) for the lobby
 
 export const $ = (q, el = document) => el.querySelector(q);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -180,14 +181,14 @@ function render() {
     ${sbtn('Leave room', { t: 'leave' }, 'danger', 'data-close data-confirm="Leave this room? You give up your seat."')}<button data-close>Close</button></div>`).querySelector('#simple').onclick = () => { store.set('keep3d', simple() ? '1' : ''); store.set('simple', simple() ? '' : '1'); screenKey = ''; stageAsked = !!Stage; closeSheet(); render(); };
   if ($('#menu')) { const open = $('#menu').onclick; $('#menu').onclick = () => { open(); $('#snd', sheetEl).onclick = () => { closeSheet(); scrollTo(0, 0); showSound(); }; $('#dress', sheetEl).onclick = openMaker; $('#acct', sheetEl).onclick = openAccount; }; }
 
-  if (key !== screenKey) { closeSheet(); screenKey = key; screen = room.playing ? screens[room.game].mount(app, { me: room.me }) : null; }
+  if (key !== screenKey) { closeSheet(); screenKey = key; screen = room.playing ? screens[room.game].mount(app, { me: room.me, redraw: () => S?.view && render() }) : null; }
   const waitingOn = view && (view.winner || (view.ask?.includes(room.me) ? room.me : view.ask?.[0]) || view.turn);
   if (screen) screen(view); else renderLobby(room, isHost);
   const deep = !!view && !!$('.s3d'); document.body.classList.toggle('in3d', deep); scene(view ? '' : room.game); ground(view ? (deep ? '#120d10' : TABLE) : THEMES[room.game].color);
   bar.style.borderBottom = view && screens[room.game].ending ? '' : view ? `6px solid ${player(waitingOn).color}` : ''; // a thin strip shows whose move it is
 
-  let over = $('#over');
-  if (view?.winner) {
+  let over = $('#over'); const busy = !!$('.busy', app); // a game that is still showing what happened: the ending waits
+  if (view?.winner && !busy) {
     if (!over) { sfx('win'); over = document.createElement('div'); over.id = 'over'; app.append(over); }
     const end = screens[room.game].ending?.(view); // a co-op game ends for everyone
     over.innerHTML = `${end ? `<h2><span data-fit="300">${end.title}</span><b>${end.sub}</b></h2><p class="endnote">${end.note}</p>` : `<h2><span data-fit="300">${name(view.winner)}</span><b>${view.winner === room.me ? 'win' : 'wins'}</b></h2>`}
@@ -197,8 +198,8 @@ function render() {
 
   const mine = !!view && !view.winner && (view.ask || [view.turn]).includes(room.me);
   document.title = mine ? 'Your turn! · Game Night' : 'Game Night';
-  if (mine && !wasMyTurn) { navigator.vibrate?.(60); sfx('turn'); }
-  wasMyTurn = mine; tick(); if (focus) [...document.querySelectorAll('[data-send]')].find(b => b.dataset.send === focus)?.focus({ preventScroll: true });
+  if (mine && !busy && !wasMyTurn) { navigator.vibrate?.(60); sfx('turn'); }
+  wasMyTurn = mine && !busy; tick(); if (focus) [...document.querySelectorAll('[data-send]')].find(b => b.dataset.send === focus)?.focus({ preventScroll: true });
 }
 // The move timer: yours if you have to move, otherwise the shortest one.
 function tick() {
