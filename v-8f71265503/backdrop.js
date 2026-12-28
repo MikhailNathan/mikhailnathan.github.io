@@ -1,6 +1,6 @@
 // The moving picture behind the menu. The scenes are 3D models rendered ahead of time (tools/backdrops); here they get slow life:
 // a little depth, wind in the leaves, water, drifting clouds. Nothing blinks and the colours stay the same.
-import INDEX from '/v-014254c5ed/backdrops/index.js';
+import INDEX from '/v-8f71265503/backdrops/index.js';
 const VERT = 'attribute vec2 p; varying vec2 v; uniform vec4 box; uniform vec3 turn; uniform vec4 view; void main(){ v = p; vec2 q = (p - .5) * box.zw; q.x *= turn.z; q = mat2(turn.x, turn.y, -turn.y, turn.x) * q; q.x /= turn.z; q += box.xy + box.zw * .5; q = (q - view.xy) / view.zw; gl_Position = vec4(q.x * 2. - 1., 1. - q.y * 2., 0., 1.); }';
 const BACK = `precision highp float; varying vec2 v; uniform sampler2D pic, map; uniform float t;
 void main(){ vec2 u = v; vec3 m = texture2D(map, u).rgb; float water = smoothstep(.72, .95, m.b), lamp = smoothstep(.2, .35, m.b) * (1. - smoothstep(.6, .72, m.b)), near = 1. - m.r;
@@ -22,7 +22,7 @@ const MOVES = {
 const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 export function backdrop(host, id, still) {
   const g = still ? null : document.createElement('canvas').getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }), c = g?.canvas; let dead = false, kind = '', S = null, timer = 0, raf = 0, last = 0;
-  const pick = () => innerWidth / innerHeight < .9 ? 'tall' : 'wide', base = k => `/v-014254c5ed/backdrops/${id}-${k}`;
+  const pick = () => innerWidth / innerHeight < .9 ? 'tall' : 'wide', base = k => `/v-8f71265503/backdrops/${id}-${k}`;
   if (!g) { const show = () => { if (kind !== pick()) host.style.backgroundImage = `url(${base(kind = pick())}.webp)`; }; show(); addEventListener('resize', show); return () => removeEventListener('resize', show); }
   const prog = f => { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, f]]) { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); g.attachShader(p, x); } g.bindAttribLocation(p, 0, 'p'); g.linkProgram(p); return { p, u: n => g.getUniformLocation(p, n) }; };
   const back = prog(BACK), part = prog(PART); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
