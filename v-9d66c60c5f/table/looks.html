@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Looks</title><style>body{margin:0;background:#e4472f;display:grid;grid-template-columns:repeat(5,1fr);height:100vh}div{min-width:0;height:50vh;overflow:hidden}</style><script type="module">
+import { createPreview } from './avatar.js'; import { ANIMALS } from '../shared/looks.js'; // every animal side by side, for checking
+const q = new URLSearchParams(location.search), h = (q.get('h') || 'none').split(','), a = (q.get('a') || Object.keys(ANIMALS).join()).split(','), g = (q.get('g') || 'none').split(',');
+a.forEach((animal, i) => { const d = document.createElement('div'); document.body.append(d); const p = createPreview(d); p.set({ animal, fur: ANIMALS[animal].furs[+(q.get('f') || 0)], hat: h[i % h.length], glasses: g[i % g.length], jacket: ['#2f5f9e', '#b0772a', '#2f6b4a', '#6b4a8e'][i % 4], neck: ['tie', 'bow', 'none', 'tie'][i % 4], hatColor: ['#8e2f2f', '#2f5f9e'][i % 2] }); p.turn(+(q.get('r') || -.3)); });
+</script>
