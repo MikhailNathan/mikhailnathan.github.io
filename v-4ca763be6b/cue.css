@@ -1,0 +1,14 @@
+/* What you must do now, in the middle (cue.js). Everything starts with #cue or .cue */
+#cue { position: fixed; inset: 0; overflow: hidden; grid-template-columns: minmax(0, 1fr); z-index: 24; display: grid; place-items: center; pointer-events: none; padding: 60px 14px 0; }
+#cue[hidden] { display: none; }
+#cue::before { content: ''; position: absolute; left: 50%; top: calc(50% + 30px); translate: -50% -50%; width: min(760px, 130vw); height: 420px; background: radial-gradient(closest-side, #120d10b8, #120d1070 45%, #120d1000); animation: cuefade .3s ease-out; }
+#cue .cuecard { grid-area: 1 / 1; position: relative; display: grid; justify-items: center; gap: 2px; max-width: min(440px, 92vw); padding: 14px 26px 16px; background: #fffdf5; color: #17131f; border: 5px solid #17131f; border-radius: 22px; box-shadow: 0 0 0 5px #ffd34d, 0 12px 0 5px #17131f; text-align: center; animation: cuecome .42s cubic-bezier(.2, 1.5, .4, 1); }
+#cue i { font-style: normal; font-size: 2.7rem; line-height: 1; margin-top: -42px; filter: drop-shadow(0 3px 0 #17131f); }
+#cue b { font-size: clamp(1.8rem, 7vw, 2.7rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; text-wrap: balance; } #cue span { font-size: 1.08rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+#cue .cuecard > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; width: 100%; }
+#cue button { pointer-events: auto; flex: 1 1 auto; min-height: 60px; padding: 8px 22px; border: 4px solid #17131f; border-radius: 16px; background: #fff; color: #17131f; font-size: 1.12rem; font-weight: 800; }
+#cue button:first-child, #cue button:first-child:hover:not(:disabled) { flex-basis: 100%; background: #ffd34d; font-size: 1.5rem; min-height: 68px; box-shadow: 0 5px 0 #17131f; animation: cuering 2.6s ease-in-out infinite alternate; }
+#cue button kbd { display: none; } @media (hover: hover) and (pointer: fine) { #cue button kbd { display: inline-block; margin-left: 10px; font: 700 .85rem Brico, sans-serif; border: 2px solid currentColor; border-radius: 5px; padding: 1px 7px; vertical-align: middle; } }
+@keyframes cuecome { from { transform: translateY(26px) scale(.7); opacity: 0; } } @keyframes cuefade { from { opacity: 0; } }
+@keyframes cuering { from { scale: 1; } to { scale: 1.025; } }
+@media (max-height: 720px) and (min-width: 700px) { #cue b { font-size: 2.2rem; } #cue button:first-child { min-height: 60px; } }
