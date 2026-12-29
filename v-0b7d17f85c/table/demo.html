@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Game Night: the table</title>
+<style>
+@font-face { font-family: Brico; src: url(../font.woff2) format('woff2'); font-weight: 200 800; }
+html, body { margin: 0; height: 100%; background: #120d10; color: #fff; font: 600 15px/1.3 Brico, system-ui, sans-serif; overflow: hidden; }
+#stage { position: fixed; inset: 0; } canvas { display: block; } .tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tag { position: absolute; background: #17131fd9; padding: 3px 9px; border-bottom: 4px solid var(--c); white-space: nowrap; } .tag.turn { background: #fff; color: #17131f; }
+#try { position: fixed; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 10px max(12px, env(safe-area-inset-bottom)); } #try button { font: inherit; color: #fff; background: #17131fe6; border: 2px solid #ffffff80; border-radius: 5px; min-height: 44px; padding: 6px 14px; cursor: pointer; } #try button:hover { background: #352d46; } #try button:focus-visible { outline: 3px solid #fff; }
+</style></head><body><div id="stage"></div>
+<div id="try"><button data-do="play">Play a card</button><button data-do="slam">Slam the table</button><button data-do="laugh">Laugh</button><button data-do="sleep">Fall asleep</button><button data-do="turn">Next turn</button><button data-do="more">Players: <b>2</b></button></div>
+<script type="module">
+import { createTable } from './scene.js';
+await document.fonts.load('800 40px Brico').catch(() => {});
+const q = new URLSearchParams(location.search), table = window.table = createTable(document.querySelector('#stage'));
+const jk=["#2f5f9e","#b0772a","#2f6b4a","#6b4a8e","#8e2f2f","#2b2b33","#5b3f2c"], A=(q.get("a")||"siamese,dachshund,shihtzu,raccoon,siamese,dachshund,shihtzu").split(","), HT=(q.get("h")||"none,fedora,salakot,cap,crown,chef,none").split(","), G=(q.get("g")||"none").split(","), F=+q.get("f")||0; const { ANIMALS } = await import("../shared/looks.js"); const people = [["Mara","#2f7fe0"],["Jun","#e8a317"],["Bo","#2a9d62"],["Iya","#9b5de5"],["Sam","#e8629a"],["Lee","#14a3a8"],["Christopher","#8a6242"]].map(([n,c],i)=>[n,c,{animal:A[i%A.length],hat:HT[i%HT.length],jacket:jk[i],hatColor:jk[(i+3)%7],glasses:G[i%G.length],neck:["tie","bow","none"][i%3],fur:ANIMALS[A[i%A.length]].furs[(F+i)%4]}]);
+let n = +q.get('n') || 2, turn = 0;
+const seat = () => { table.setPlayers(people.slice(0, n - 1).map(([name, color, look]) => ({ name, color, look }))); turn = 0; table.setTurn(0); document.querySelector('b').textContent = n; };
+seat();
+document.querySelector('#try').onclick = e => { const a = e.target.closest('button')?.dataset.do, c = table.seats[Math.max(0, turn)]; if (!a) return;
+  if (a === 'more') { n = n % 8 + 1; if (n < 2) n = 2; seat(); } else if (a === 'turn') { turn = turn + 1 >= table.seats.length ? -1 : turn + 1; table.setTurn(turn); } else if (a === 'sleep') c.sleep(!c.asleep); else { if (a === 'play' && !c.count) c.setHand(7); c.play(a); } };
+</script></body></html>
