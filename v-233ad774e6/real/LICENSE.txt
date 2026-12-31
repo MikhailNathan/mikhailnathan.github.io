@@ -1,0 +1,6 @@
+The pictures in this folder are made from Poly Haven assets (https://polyhaven.com), all CC0 1.0 (public domain):
+surfaces: concrete_floor_worn_001, park_dirt, sparse_grass, withered_grass, corrugated_iron_02, concrete_block_wall, beige_wall_001, bark_brown_02, palm_bark, fabric_leather_02
+leaves: island_tree_02
+skies: qwantani_late_afternoon_puresky, kloofendal_misty_morning_puresky, kloofendal_overcast_puresky, qwantani_night_puresky
+models: plastic_monobloc_chair_01, painted_wooden_bench, plastic_crate_02, cement_bag, metal_jerrycan_green, metal_toolbox, old_tyre
+casino: walnut_veneer_02, rosewood_veneer1, velour_velvet, leather_red_02, beige_wall_001 (surfaces), wooden_lounge (the room that metal mirrors)
