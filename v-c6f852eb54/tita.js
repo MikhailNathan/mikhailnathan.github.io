@@ -1,0 +1,108 @@
+// Tita Barya: her stall in the menus, and what happens when you walk up to it. You talk to her, and pick things from her counter: the notebook (borrow), the little books (learn), the jar (your tansan).
+// All sums come from shared/tita.js, the same file the server uses.
+import { $, sheet, send, simple } from './app.js';
+import { openForm } from './profile.js';
+import { KINDS, TERMS, LESSONS, FLATTERM, levelOf, make, forecast } from './shared/tita.js';
+import { CAPS, change } from './shared/casa.js';
+import { cap, caps, pocket } from './tansan.js';
+import { sfx } from './sound.js';
+import * as book from './history.js';
+const NONE = { have: 0, free: 0, help: 0, trust: 40, loan: null, learned: [], none: true }; // somebody on the front page who is not in a room and has no account: nothing to count yet, but the lessons are open
+let purse = NONE, tab = '', want = { kind: 'simple', got: 50, term: 5 }, words = '', open = '', wrong = -1, right = false, signing = false, view = null, root = null;
+const days = n => `${n} day${n === 1 ? '' : 's'}`, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- the stall on the front page and in the lobby ---------- */
+let small = null;
+function chat() { // now and then one useful line
+  const p = purse, l = p.loan; if (l) return l.late ? `Your loan is ${days(l.late)} late, dear. Come talk to me.` : l.left <= 2 ? `${l.left ? `${days(l.left)} left` : 'Last day'} for your ${l.owes}, dear.` : `You owe me ${l.owes}. No hurry yet.`;
+  if (p.none) return 'New here? Come say hello.'; if (p.help) return `Only ${p.have} left? I have ${p.help} for you, for free.`; if (!p.today) return 'Your first match today gives 20 extra.'; const n = LESSONS.length - p.learned.length; if (n && p.have < 90) return `You have ${p.have} tansan. Need a little help?`; if (n) return `${n} little ${n > 1 ? 'lessons' : 'lesson'} left. Each gives 10 tansan.`; return 'All my lessons done. I am so proud.';
+}
+export function titaStall(p) {
+  purse = p || NONE;
+  if (!small) {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'stall'; el.innerHTML = '<span class="stbox" aria-hidden="true"><img src="/v-c6f852eb54/backdrops/tita-stall.webp" alt="" width="390" height="420"></span><span class="stsay" aria-hidden="true"></span><span class="stcaps"></span>'; el.onclick = () => openTita(purse === NONE ? null : purse); small = { el, api: null, asked: false, at: 0 };
+    setInterval(() => { if (!el.isConnected || document.hidden || document.querySelector('dialog[open]')) return; const b = $('.stsay', el); if (b.classList.contains('on')) { b.classList.remove('on'); small.at = 0; } else if (++small.at >= 5) { b.textContent = chat(); b.classList.add('on'); } }, 6000); setTimeout(() => { if (el.isConnected) { $('.stsay', el).textContent = chat(); $('.stsay', el).classList.add('on'); } }, 2500);
+  }
+  const { el } = small, c = $('.stcaps', el), html = purse.none ? 'Visit Tita' : pocket(purse); if (c.innerHTML !== html) c.innerHTML = html; el.setAttribute('aria-label', purse.none ? 'Tita Barya' : `Tita Barya. You have ${purse.have} tansan`); setTimeout(wake, 0); return el;
+}
+function wake() { // on a computer she is really there and looks at you; on a phone or in the simple view it is a picture of the same stall
+  const { el, api } = small; if (!el.isConnected || api?.live || small.asked || simple() || innerWidth < 1000) return; small.asked = true; import('./table/titastall.js').then(async m => { await document.fonts?.load('800 40px Brico').catch(() => {}); small.asked = false; if (!el.isConnected) return; const h = $('.stbox', el); small.api = m.createStall(h); h.classList.add('live'); }).catch(e => { console.error('No picture of the stall:', e); });
+}
+
+/* ---------- at the counter ---------- */
+const HELLO = ['Hello, dear! Did you eat already? What can I do for you?', 'Oh, it is you! Come, come. What do you need?', 'Come in, dear. Mind the cat. Ah no, that is me.'], DOORS = [['loan', 'Borrow', 'the notebook'], ['learn', 'Learn', 'the little books'], ['mine', 'My tansan', 'the jar']];
+export function openTita(p) {
+  purse = p || NONE; open = ''; tab = ''; signing = false; words = HELLO[Math.floor(Math.random() * HELLO.length)];
+  const el = root = sheet(`<div class="tita"><div class="tview" aria-hidden="true"></div><div class="ttags">${DOORS.map(([k]) => `<button data-t="${k}"></button>`).join('')}</div><button class="tbye" data-close aria-label="Back to the menu">Bye, Tita</button><div class="ttalk"><div class="tsay"><b>Tita Barya</b><p role="status"></p></div><div class="tbody"></div></div></div>`);
+  el.querySelector('.tita').onclick = press; el.addEventListener('close', () => { view?.stop(); view = root = null; }, { once: true }); draw(); const h = $('.tview', el), flat = () => { h.innerHTML = '<img src="/v-c6f852eb54/backdrops/tita-stall.webp" alt="">'; $('.tita', el).classList.add('flat'); draw(); };
+  if (simple()) flat(); else import('./table/titastall.js').then(async m => { await document.fonts?.load('800 40px Brico').catch(() => {}); if (!h.isConnected || root !== el) return; view = m.createStall(h, { shop: true }); view.tags(Object.fromEntries([...el.querySelectorAll('.ttags button')].map(b => [b.dataset.t, b]))); view.lift(tab); }).catch(e => { console.error('No picture of Tita:', e); flat(); });
+}
+export function onPurse(p) { purse = p || NONE; if (root && open === 'log') book.ask(); if (root && !signing) draw(); }
+export function onTita(m) {
+  if (!root) return; if (m.did === 'borrow') { signing = false; words = 'There you go, dear. Don\'t spend it all on one thing.' + due(); view?.play('cheer'); sfx('coin'); }
+  if (m.did === 'pay') { sfx('coin'); const e = m.end; words = !e ? 'Thank you, dear. The interest first, then the rest. It gets smaller, see?' : e.late ? 'Late, but you paid. I still like you. A little.' : e.plus ? `All paid, and on time! It cost you ${e.paid - e.got}. I trust you more now.` : 'Back already? Then it costs what we agreed, and nothing changes between us.'; if (e && !e.late) view?.play('cheer'); }
+  if (m.did === 'help') { sfx('coin'); words = `Here, ${m.got} tansan. A gift, not a loan. Go play with your friends.`; }
+  if (m.did === 'learn') answered(m.ok, m.got); draw();
+}
+function answered(ok, got) { right = ok; words = ok ? (got ? `Correct! ${got} tansan in your jar, for paying attention.` : 'Correct! You remember everything.') : 'Hmm, not that one. Look here, then guess again. No hurry.'; if (ok) { sfx('ready'); view?.play('cheer'); if (got) for (let i = 0; i < 3; i++) sfx('cap', 420 + i * 160); } }
+const due = () => { const l = make(want.kind, want.got, want.term, purse.trust); return ` You have ${days(l.term)} of playing. Then I get ${forecast(l, 'end').total}${l.kind === 'flat' ? '.' : ' at most, and less if you come earlier.'}`; };
+const line = (a, b, cls = '') => `<li class="${cls}"><span>${a}</span><b>${b}</b></li>`, back = '<button class="tback" data-t="">Back</button>';
+// How much of what you pay back is extra, as bars you can compare at a glance.
+function bars(list) { const top = Math.max(...list.map(([, a, b]) => a + b)); return `<div class="tbars">${list.map(([t, a, b, cls = '']) => `<div class="${cls}"><span>${t}</span><i><u style="width:${a / top * 100}%"></u>${b ? `<s style="width:${b / top * 100}%"></s>` : ''}</i><b>${a + b}</b></div>`).join('')}<small><u></u> what you borrowed <s></s> what it costs extra</small></div>`; }
+const plans = (l, first) => { const f = h => forecast(l, h), row = (t, h, cls) => { const x = f(h); return [t, x.total - Math.max(0, x.extra), Math.max(0, x.extra), cls]; }; if (l.late) return bars([row('All of it now', 'now', 'good'), row('5 days from now', 'more', 'bad')]); return bars([...(first ? [] : [row('All of it now', 'now', 'good')]), row('A little every day', 'bit'), row('All on the last day', 'end'), row('5 days too late', 'late', 'bad')]); };
+const pile = n => { const v = Math.max(10, ...[10, 20, 50].filter(x => x <= n / 4)); return [...Array(Math.floor(n / v)).fill(v), ...(n % v ? change(n % v) : [])]; }; // a stack you can see: more tansan, more caps
+const stackOf = (n, list = change(n)) => `<span class="tstack" aria-hidden="true">${list.slice(0, 7).reverse().map((v, i) => `<i style="--i:${i}">${cap(CAPS[v], 'plain')}</i>`).join('')}</span>`;
+/* ---------- the slip: a page of her notebook. What is filled in by hand is drawn as ink, so it looks the same on every device ---------- */
+const INK = ['M10 3C4 3 3 10 3 16s2 11 7 11 8-5 8-12S15 3 9 4', 'M6 8 12 3 10 27', 'M4 9C5 3 15 2 15 9c0 6-8 11-12 17 5-2 9 1 14-1', 'M4 5c5-3 11-1 10 4-1 4-5 5-7 5 5-1 10 1 9 7-1 6-9 7-13 4', 'M12 3C9 9 6 14 3 18h14M13 12l-2 16', 'M16 4H7L5 14c5-3 12-1 11 6-1 7-9 8-13 5', 'M14 3C7 7 3 14 4 21c1 7 12 7 12 0 0-6-9-7-12-1', 'M3 5c5 1 9 0 14-1C13 11 9 19 7 28M6 15h9', 'M14 7C12 2 4 3 5 8c1 5 11 7 10 14-1 6-12 6-12 0C3 15 14 13 14 7', 'M15 8C13 2 4 3 4 10c0 6 9 6 11-1 1 7-1 14-4 19'];
+const ink = n => { const d = [...String(n)]; return `<svg class="ink" role="img" aria-label="${n}" viewBox="0 0 ${d.length * 19 + 3} 31">${d.map((c, i) => `<path transform="translate(${i * 19} ${i % 2})" d="${INK[c]}"/>`).join('')}</svg>`; };
+const TICK = '<svg class="tick" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="5" width="18" height="18" rx="2"/><path d="M6 13c2 2 3 4 5 7C14 13 18 7 24 2"/></svg>', RING = '<svg class="ring" viewBox="0 0 90 44" preserveAspectRatio="none" aria-hidden="true"><path d="M60 5C32 0 5 8 5 23s24 18 46 17 36-9 34-20S58 4 34 7"/></svg>';
+const PILES = { 50: [20, 30, 40, 50], 100: [20, 50, 80, 100], 200: [20, 50, 100, 200], 300: [50, 100, 200, 300] };
+function borrowing() {
+  const at = levelOf(purse.trust); want.got = Math.max(20, Math.min(want.got, at.most)); const l = make(want.kind, want.got, want.term, purse.trust), end = forecast(l, 'end').total, today = forecast(l, 'now').total, flat = l.kind === 'flat';
+  const say = { simple: ['Simple', `${at.rate}% a day on what I borrowed`], compound: ['Compound', `${at.rate}% a day, on the interest too`], flat: ['5-6', 'borrow 5, pay back 6: 20% at once'] };
+  return `<div class="thead">${back}<b>Tita's notebook</b></div><div class="tslip"><div class="trow"><span>I borrow</span><span class="tnum"><button data-more="-10" ${want.got <= 20 ? 'disabled' : ''} aria-label="10 less">&minus;</button>${ink(want.got)}<button data-more="10" ${want.got >= at.most ? 'disabled' : ''} aria-label="10 more">+</button></span></div>
+    <div class="tpiles" role="group" aria-label="How much to borrow">${PILES[at.most].map(n => `<button data-k="got" data-v="${n}" aria-pressed="${n === want.got}">${stackOf(n, pile(n))}<b>${n}</b></button>`).join('')}</div>
+    <div class="tkinds" role="group" aria-label="What it costs">${Object.keys(KINDS).map(k => `<button data-k="kind" data-v="${k}" aria-pressed="${k === want.kind}">${TICK}<span><b>${say[k][0]}:</b> ${say[k][1]}</span></button>`).join('')}</div>
+    <div class="trow tterm"><span>For</span>${flat ? `<span><b>${FLATTERM} playing days</b></span>` : `<span role="group" aria-label="For how long">${TERMS.map(t => `<button data-k="term" data-v="${t}" aria-pressed="${t === want.term}" aria-label="${days(t)}">${RING}${t}</button>`).join('')}<b>playing days</b></span>`}</div>
+    <div class="trow ttotal"><span>I pay back${flat ? '' : ' at most'}<small>${flat ? 'Also if I pay early. That is what makes 5-6 expensive.' : `if I am in time. Earlier is cheaper: ${today} today.`}</small></span>${ink(end)}</div>
+    <div class="tsign"><button class="primary" data-sign>Sign and take ${want.got} tansan</button><em class="${signing ? 'on' : ''}" aria-hidden="true">Signed</em></div></div>
+    <div class="tpaper"><h3>What it costs in the end</h3>${plans(l, true)}</div><p class="tnote">Each day too late costs ${want.got * 5 / 100} more, and some trust. ${at.most} is the most Tita lends you now (trust: ${at.name}). Borrowed tansan can't be bet in Casa Suwerte, and friends can't see any of this.</p>`;
+}
+function loan() {
+  const l = purse.loan; if (l) { const half = Math.ceil(l.owes / 2), pay = (n, t, s, main) => `<button data-pay="${n}" class="${main ? 'primary' : ''}" ${purse.have < n ? 'disabled' : ''}>${t} ${n}<small>${s}</small></button>`; return `<div class="thead">${back}<b>Tita's notebook</b></div><div class="tslip"><div class="trow ttotal"><span>I still owe Tita<small class="${l.late ? 'bad' : ''}">${l.late ? `${days(l.late)} too late` : `${days(l.left)} of playing left`}. Borrowed ${l.got}, paid back ${l.paid}.</small></span>${ink(l.owes)}</div>
+    <div class="tpay">${l.least < l.owes ? pay(l.least, 'Pay', 'enough for each day') : ''}${l.owes > 20 && half !== l.least ? pay(half, 'Pay', 'half of it') : ''}${pay(l.owes, 'Pay all', `you have ${caps(purse.have)}`, 1)}</div></div><div class="tpaper"><h3>What it costs in the end</h3>${plans(l)}</div><p class="tnote">${KINDS[l.kind]}, ${l.rate}% ${l.kind === 'flat' ? 'once' : 'a day'}. A day counts only when you finish a match on it. Nothing grows while you are away, and Tita never adds more than ${l.got} on top.</p>`; }
+  if (!purse.acct) return `${back}<p>Tita writes loans in her notebook under your name, so for that you need an account. It is free, and the tansan you have now comes along.</p><div class="two"><button class="primary" data-form="1">Create an account</button><button data-form="0">Sign in</button></div><p>You don't have to borrow anything. This works without an account:</p><div class="tpicks">${purse.help ? `<button data-help>${cap()}Get ${purse.help} tansan for free</button>` : ''}<button data-t="learn">${cap()}Lessons, 10 tansan each</button></div>`;
+  return borrowing();
+}
+// A small picture with each lesson, where numbers say it better than words.
+const SHOW = { interest: [['You borrow', 100, 0], ['You give back', 100, 15]], total: [['7 a day, 20 days', 100, 40], ['125 all together', 100, 25, 'good']], compound: [['Simple, 5 days', 100, 15], ['On interest, 5 days', 100, 16], ['Simple, 20 days', 100, 60], ['On interest, 20 days', 100, 81, 'bad']], least: () => { const l = make('simple', 100, 10, 40); return plans(l).replace(/<div class="bad">.*?<\/div>/, ''); }, flat: [['You borrow', 500, 0], ['You give back', 500, 100, 'bad']], limits: [['You borrow', 1000, 0], ['The most, ever', 1000, 1000, 'bad']] };
+function learn() {
+  const x = LESSONS.find(x => x.id === open), done = id => purse.learned.includes(id); if (!x) return `${back}<p>Pick a card. Guess first, then see if you were right. The first right answer gives 10 tansan.</p><div class="tcards">${LESSONS.map((x, i) => `<button data-open="${x.id}" class="${done(x.id) ? 'done' : ''}" style="--c:${['#2f7a72', '#c8573a', '#3d6db0', '#8a5a2c'][i % 4]}"><span>${x.name}</span>${done(x.id) ? '<em>Done</em>' : `<em>${cap()}10</em>`}</button>`).join('')}</div>`;
+  const told = right || wrong >= 0, pic = SHOW[x.id]; return `<button class="tback" data-open="">All cards</button><div class="tcard"><h3>${x.ask}</h3><div class="tq">${x.pick.map((t, i) => `<button data-answer="${i}" class="${right && i === x.ok ? 'right' : i === wrong && !right ? 'off' : ''}" ${right || i === wrong ? 'disabled' : ''}>${t}</button>`).join('')}</div>${told ? `<div class="twhy">${pic ? (typeof pic === 'function' ? pic() : bars(pic)) : ''}${x.text.map(t => `<p>${t}</p>`).join('')}</div>` : ''}${right ? `<button class="primary" data-open="${LESSONS[(LESSONS.indexOf(x) + 1) % LESSONS.length].id}">Next card</button>` : ''}</div>${x.from && told ? `<p class="tnote">Source: <a href="${x.from[1]}" target="_blank" rel="noreferrer">${x.from[0]}</a>. Checked on December 30, 2026.</p>` : ''}<p class="tnote">For learning, not financial advice. Tita is a cat.</p>`;
+}
+const PAYS = [['Finish a match', '+20'], ['First place', '+30 more'], ['Second place, from 3 players', '+15 more'], ['A game together', '20 to 50'], ['First match of the day', '+20'], ['An achievement, once', '25 to 100']];
+book.listen(() => { if (root && open === 'log') draw(); });
+const mine = () => (open === 'log' ? `<button class="tback" data-open="">Back</button>${book.page()}` : `${back}<div class="tjar">${stackOf(Math.min(500, purse.have))}<div><b>${caps(purse.have)}</b><span>tansan${purse.loan ? `, and you owe ${purse.loan.owes}` : ''}</span>${purse.free < purse.have ? `<small>${caps(purse.free)} of them you may bet in Casa Suwerte. The rest is borrowed.</small>` : ''}</div></div>${purse.none ? '' : '<button data-open="log" class="hopen">My history</button>'}
+  ${purse.help ? `<button data-help class="primary">Get ${purse.help} tansan for free</button>` : purse.none ? '<p>Start or join a room and you get your first 100.</p>' : `<p>${purse.helped ? 'You had your free tansan today. Tomorrow there is more.' : 'Fewer than 20 left? Then Tita gives you 30 for free, once a day.'}</p>`}<h3>How to get more</h3><ul class="tsum">${PAYS.map(([a, b]) => line(a, a === 'First match of the day' && purse.today ? 'done today' : b)).join('')}</ul><p class="tnote">Longer matches give a bit more; short ones, and matches alone or with only bots, about half. Leaving early gives nothing. Tansan is play money: it can't be bought, sold or swapped.</p>${purse.acct ? '' : '<p>You play as a guest: your tansan stays in this browser. With an account it comes along to any device.</p><div class="two"><button data-form="1">Create an account</button><button data-form="0">Sign in</button></div>'}`);
+const about = k => { const p = purse; return k === 'loan' ? (p.loan ? `${p.loan.owes} to pay back` : 'and see what it costs') : k === 'learn' ? `${LESSONS.length - p.learned.length || 'no'} new, 10 tansan each` : p.help ? `${p.help} free tansan` : p.none ? 'how you get them' : `you have ${caps(p.have)}`; }, nameOf = ([k, n]) => (k === 'loan' && purse.loan ? 'My loan' : n);
+// With the stall in view you pick the things on her counter; without a picture there is a list instead. Never both.
+const doors = () => { const p = purse, l = p.loan; return $('.tita.flat', root) ? `<div class="tdoors">${DOORS.map(d => `<button data-t="${d[0]}"><b>${nameOf(d)}</b><small>${about(d[0])}</small></button>`).join('')}</div>` : `<div class="tpad"><h3>Today</h3><ul class="tsum">${line('First match of the day', p.today ? 'done' : '+20')}${line('Free tansan', p.help ? `${p.help} waiting` : p.helped ? 'had them' : 'if you have under 20')}${line('Lessons left', LESSONS.length - p.learned.length)}${line('Loan', l ? (l.late ? `${l.owes}, ${days(l.late)} late` : `${l.owes}, ${days(l.left)} left`) : 'none', l?.late ? 'bad' : '')}</ul><p>Tap the notebook, the books or the jar on the counter.</p></div>`; };
+function draw() {
+  const b = root && $('.tbody', root); if (!b) { root = null; return; } const at = tab + open, was = b.dataset.tab === at, y = b.scrollTop, f = document.activeElement?.dataset, key = f && ['k', 'v', 'open', 'pay', 't', 'more', 'h'].filter(k => k in f).map(k => `[data-${k}="${f[k]}"]`).join(''); $('.tsay p', root).textContent = words; $('.tita', root).classList.toggle('busy', !!tab); view?.lift(tab);
+  for (const t of root.querySelectorAll('.ttags button')) { const d = DOORS.find(d => d[0] === t.dataset.t); t.innerHTML = `<b>${nameOf(d)}</b><small>${about(d[0])}</small>`; t.setAttribute('aria-pressed', t.dataset.t === tab); }
+  b.innerHTML = ({ loan, learn, mine }[tab] || doors)(); b.dataset.tab = at; b.scrollTop = was ? y : 0; if (key && document.activeElement === document.body) $(key, b)?.focus({ preventScroll: true });
+}
+function press(e) {
+  const b = e.target.closest('button'); if (!b || b.disabled || signing) return; const d = b.dataset;
+  if ('t' in d) { tab = d.t; open = ''; wrong = -1; right = false; sfx('pick'); words = { '': 'Anything else, dear?', loan: purse.loan ? 'Let us see how you are doing.' : purse.acct ? 'You want to borrow? First we look at what it costs.' : 'Borrow? First I need to know who you are, dear.', learn: 'Good. Money is easy once somebody explains it.', mine: 'Count your tansan, dear. Twice.' }[tab]; }
+  else if (d.form) { const at = tab; view?.stop(); view = root = null; openForm(d.form === '1', me => { openTita(me.purse); tab = at; words = at === 'loan' ? 'Now I know your name, dear. Let us look at what it costs.' : words; draw(); }); return; } // and back to her after signing in
+  else if (d.more) want.got += +d.more;
+  else if (d.k) { if (d.k === 'got') sfx('cap'); want[d.k] = d.k === 'kind' ? d.v : +d.v; if (d.k === 'kind') words = { simple: 'Simple: only on what you borrowed.', compound: 'Compound: interest on the interest too. It wakes up slowly.', flat: 'Ay, 5-6! 20% on everything, right away. Look at the total first.' }[d.v]; }
+  else if ('sign' in d) { signing = true; sfx('thud'); root.querySelector('.tsign em').classList.add('on'); setTimeout(() => { send({ t: 'tita', do: 'borrow', ...want }); setTimeout(() => { if (signing) { signing = false; draw(); } }, 2500); }, calm() ? 0 : 900); return; }
+  else if (d.pay) { send({ t: 'tita', do: 'pay', n: +d.pay }); return; }
+  else if ('help' in d) { send({ t: 'tita', do: 'help' }); return; }
+  else if (d.h) { book.pick(b); sfx('card'); }
+  else if ('open' in d && tab === 'mine') { open = d.open; if (open) book.fresh(); sfx('card'); words = open ? 'I write everything down, dear. What came, and what went.' : 'Count your tansan, dear. Twice.'; }
+  else if ('open' in d) { open = d.open; wrong = -1; right = false; sfx('card'); words = open ? 'What do you think?' : 'Another one?'; }
+  else if (d.answer) { wrong = +d.answer; const x = LESSONS.find(x => x.id === open); if (purse.none) answered(x.ok === wrong, 0); else { send({ t: 'tita', do: 'learn', id: open, k: wrong }); return; } } else return; draw();
+}
